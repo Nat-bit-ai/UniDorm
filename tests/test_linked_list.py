@@ -1,124 +1,149 @@
-"""Unit tests for the custom LinkedList structure."""
+"""Tests for the custom issued items linked list."""
 
-import unittest
+import pytest
 
-from structures.linked_list import LinkedList
-
-
-class _SampleRecord:
-    """Helper record matching on key to test equality-based find and remove."""
-
-    def __init__(self, key: str, value: str) -> None:
-        self.key = key
-        self.value = value
-
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, _SampleRecord) and self.key == other.key
+from structures.linked_list import LinkedList, IssuedItem
 
 
-class TestLinkedList(unittest.TestCase):
-    """Tests for LinkedList operations and edge cases."""
-
-    def test_empty_list_initial_state(self) -> None:
-        items = LinkedList()
-
-        self.assertTrue(items.is_empty())
-        self.assertEqual(items.size(), 0)
-        self.assertIsNone(items.find("key"))
-        self.assertIsNone(items.remove("key"))
-
-    def test_add_and_find_items(self) -> None:
-        items = LinkedList()
-        items.add("pillow")
-        items.add("blanket")
-
-        self.assertFalse(items.is_empty())
-        self.assertEqual(items.size(), 2)
-        self.assertEqual(items.find("pillow"), "pillow")
-        self.assertEqual(items.find("blanket"), "blanket")
-        self.assertIsNone(items.find("missing"))
-
-    def test_remove_only_item_and_readd(self) -> None:
-        items = LinkedList()
-        items.add("key")
-
-        self.assertEqual(items.remove("key"), "key")
-        self.assertTrue(items.is_empty())
-        self.assertEqual(items.size(), 0)
-        self.assertIsNone(items.find("key"))
-
-        items.add("lamp")
-        self.assertEqual(items.size(), 1)
-        self.assertEqual(items.find("lamp"), "lamp")
-
-    def test_remove_head_node(self) -> None:
-        items = LinkedList()
-        items.add("first")
-        items.add("second")
-        items.add("third")
-
-        self.assertEqual(items.remove("first"), "first")
-        self.assertIsNone(items.find("first"))
-        self.assertEqual(items.find("second"), "second")
-        self.assertEqual(items.find("third"), "third")
-        self.assertEqual(items.size(), 2)
-
-    def test_remove_middle_node(self) -> None:
-        items = LinkedList()
-        items.add("first")
-        items.add("second")
-        items.add("third")
-
-        self.assertEqual(items.remove("second"), "second")
-        self.assertIsNone(items.find("second"))
-        self.assertEqual(items.find("first"), "first")
-        self.assertEqual(items.find("third"), "third")
-        self.assertEqual(items.size(), 2)
-
-    def test_remove_tail_node_and_append_after(self) -> None:
-        items = LinkedList()
-        items.add("first")
-        items.add("second")
-
-        self.assertEqual(items.remove("second"), "second")
-        self.assertIsNone(items.find("second"))
-        self.assertEqual(items.find("first"), "first")
-        self.assertEqual(items.size(), 1)
-
-        items.add("third")
-        self.assertEqual(items.size(), 2)
-        self.assertEqual(items.find("third"), "third")
-
-    def test_remove_missing_node(self) -> None:
-        items = LinkedList()
-        items.add("first")
-
-        self.assertIsNone(items.remove("missing"))
-        self.assertEqual(items.size(), 1)
-        self.assertEqual(items.find("first"), "first")
-
-    def test_double_remove_returns_none_second_time(self) -> None:
-        items = LinkedList()
-        items.add("key")
-
-        self.assertEqual(items.remove("key"), "key")
-        self.assertIsNone(items.remove("key"))
-        self.assertTrue(items.is_empty())
-        self.assertEqual(items.size(), 0)
-
-    def test_find_and_remove_by_equality(self) -> None:
-        items = LinkedList()
-        stored = _SampleRecord("UGR/1001/17:Pillow", "qty=2")
-        items.add(stored)
-
-        probe = _SampleRecord("UGR/1001/17:Pillow", "probe")
-        found = items.find(probe)
-        self.assertIs(found, stored)
-
-        removed = items.remove(probe)
-        self.assertIs(removed, stored)
-        self.assertTrue(items.is_empty())
+def create_item(item_id, student_id=101, item_name="Pillow"):
+    """Create a sample issued item record."""
+    return IssuedItem(item_id, student_id, item_name)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_add_item():
+    items = LinkedList()
+    item = create_item("1")
+
+    items.add(item)
+
+    assert items.size() == 1
+    assert items.find("1") == item
+
+
+def test_add_multiple_items():
+    items = LinkedList()
+    first = create_item("1")
+    second = create_item("2", 102, "Key")
+
+    items.add(first)
+    items.add(second)
+
+    assert items.size() == 2
+    assert items.find("1") == first
+    assert items.find("2") == second
+
+
+def test_add_duplicate_item_id():
+    items = LinkedList()
+    items.add(create_item("1"))
+
+    with pytest.raises(ValueError):
+        items.add(create_item("1", 102, "Key"))
+
+
+def test_find_missing_item():
+    items = LinkedList()
+
+    assert items.find("99") is None
+
+
+def test_remove_item():
+    items = LinkedList()
+    item = create_item("1")
+    items.add(item)
+
+    removed = items.remove("1")
+
+    assert removed == item
+    assert items.is_empty()
+
+
+def test_remove_head():
+    items = LinkedList()
+    first = create_item("1")
+    second = create_item("2")
+
+    items.add(first)
+    items.add(second)
+    items.remove("1")
+
+    assert items.find("1") is None
+    assert items.find("2") == second
+    assert items.size() == 1
+
+
+def test_remove_tail():
+    items = LinkedList()
+    first = create_item("1")
+    second = create_item("2")
+
+    items.add(first)
+    items.add(second)
+    items.remove("2")
+
+    assert items.find("2") is None
+    assert items.find("1") == first
+    assert items.size() == 1
+
+
+def test_remove_missing_item():
+    items = LinkedList()
+    items.add(create_item("1"))
+
+    assert items.remove("99") is None
+    assert items.size() == 1
+
+
+def test_remove_from_empty_list():
+    items = LinkedList()
+
+    assert items.remove("1") is None
+    assert items.is_empty()
+
+
+def test_remove_all_items():
+    items = LinkedList()
+    items.add(create_item("1"))
+    items.add(create_item("2"))
+
+    items.remove("1")
+    items.remove("2")
+
+    assert items.is_empty()
+    assert items.size() == 0
+
+
+def test_return_item():
+    items = LinkedList()
+    item = create_item("1")
+    items.add(item)
+
+    assert items.return_item("1") is True
+    assert item.returned is True
+
+
+def test_return_already_returned_item():
+    items = LinkedList()
+    item = create_item("1")
+    items.add(item)
+
+    assert items.return_item("1") is True
+    assert items.return_item("1") is False
+
+
+def test_return_missing_item():
+    items = LinkedList()
+
+    assert items.return_item("99") is False
+
+
+def test_size_and_is_empty():
+    items = LinkedList()
+
+    assert items.size() == 0
+    assert items.is_empty() is True
+
+    items.add(create_item("1"))
+
+    assert items.size() == 1
+    assert items.is_empty() is False
