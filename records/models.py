@@ -2,6 +2,8 @@
 
 from typing import Any, Optional
 
+from structures.dynamic_array import DynamicArray
+
 
 class Student:
     """Represents a student requesting dormitory placement."""
@@ -14,7 +16,10 @@ class Student:
         priority: int,
     ) -> None:
         """Initialize a student record."""
-        pass
+        self.student_id: str = student_id
+        self.name: str = name
+        self.location: str = location
+        self.priority: int = priority
 
 
 class Room:
@@ -28,7 +33,10 @@ class Room:
         occupied: int = 0,
     ) -> None:
         """Initialize a room record."""
-        pass
+        self.room_id: str = room_id
+        self.dormitory: str = dormitory
+        self.capacity: int = capacity
+        self.occupied: int = occupied
 
 
 class Dormitory:
@@ -36,9 +44,12 @@ class Dormitory:
 
     def __init__(self, name: str, rooms: Optional[Any] = None) -> None:
         """Initialize a dormitory record."""
-        pass
+        self.name: str = name
+        self.rooms: Any = rooms if rooms is not None else DynamicArray()
 
 
 def has_higher_priority(a: Student, b: Student) -> bool:
     """Return True if student a must be served before student b."""
-    pass
+    if a.priority != b.priority:
+        return a.priority > b.priority
+    return a.student_id < b.student_id
