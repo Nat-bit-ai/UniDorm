@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from records.checkin import CheckInManager
 
-USE_FAKES = True  # set to False once the real structures are merged into dev
+USE_FAKES = False  # set to False once the real structures are merged into dev
 
 
 # ---------- throwaway fakes (tests only, built-ins are fine here) ----------
