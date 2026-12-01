@@ -26,7 +26,7 @@ class Node:
     def __init__(self, item: IssuedItem) -> None:
         """Initialize a node with an issued item."""
         self.item = item
-        self.next: Optional["Node"] = None
+        self.next_node: Optional["Node"] = None
 
 
 class LinkedList:
@@ -49,7 +49,7 @@ class LinkedList:
             self.head = new_node
             self.tail = new_node
         else:
-            self.tail.next = new_node
+            self.tail.next_node = new_node
             self.tail = new_node
 
         self._size += 1
@@ -62,7 +62,7 @@ class LinkedList:
         # Handle deletion of the head node
         if self.head.item.item_id == item_id:
             removed_item = self.head.item
-            self.head = self.head.next
+            self.head = self.head.next_node
             self._size -= 1
 
             if self.head is None:
@@ -71,12 +71,12 @@ class LinkedList:
             return removed_item
 
         previous = self.head
-        current = self.head.next
+        current = self.head.next_node
 
         while current is not None:
             if current.item.item_id == item_id:
                 removed_item = current.item
-                previous.next = current.next
+                previous.next_node = current.next_node
 
                 # Handle deletion of the tail node
                 if current == self.tail:
@@ -86,7 +86,7 @@ class LinkedList:
                 return removed_item
 
             previous = current
-            current = current.next
+            current = current.next_node
 
         return None
 
@@ -98,7 +98,7 @@ class LinkedList:
             if current.item.item_id == item_id:
                 return current.item
 
-            current = current.next
+            current = current.next_node
 
         return None
 
