@@ -49,18 +49,7 @@ python -m unittest discover -s tests -t .
 ## 3. Challenges
 
 1. **Interface & stub alignment across 8 contributors:** Some initial feature branches diverged from the agreed `dev` stubs (e.g., extra duplicate files, `pytest` instead of built-in `unittest`, `Node.next` instead of `next_node`, and custom `IssuedItem` methods inside `LinkedList`). Reviewing each branch against the `dev` stubs before merging resolved all mismatches without runtime integration errors.
-2. **Testing dependent modules before dependencies merged:** `CheckInManager` depended on `HashTable`, `CircularQueue`, `LinkedList`, and `AllocationResult`. Using a `USE_FAKES` toggle in `tests/test_checkin.py` allowed parallel development and was switched to `False` once all real structures landed on `dev`.
-3. **Git workflow coordination:** An accidental PR merge directly into `main` had to be reset back to the initial commit so `main` stays clean until `dev` is ready for the final Step 5 merge.
 
 ---
 
-## 4. Remaining Work
 
-- **Phase 2 wrap-up:**
-  - Complete the peer review swap across pairs (Yitayish ↔ Tewodros, Saron ↔ Selamawit, Natnael ↔ Yakob, Yusra ↔ Melat).
-  - Merge `dev` into `main` via Pull Request after final review.
-  - Rehearse and deliver the 8–10 minute live presentation.
-- **Later phases (beyond Phase 2):**
-  - Big-O time/space complexity evaluation and benchmarking on larger datasets.
-  - Flask web application and UI reusing the custom Phase 2 data structures.
-  - Persistent database integration and user authentication.
