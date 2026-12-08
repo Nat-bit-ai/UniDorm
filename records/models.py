@@ -135,3 +135,84 @@ def delete_room(rooms: DynamicArray, room_id: str) -> Room:
     if room.occupied > 0:
         raise ValueError(f"Cannot delete occupied room: {room_id}")
     return rooms.remove(index)
+
+
+def find_dormitory_index(dormitories: DynamicArray, name: str) -> int:
+    """Return the index of the matching dormitory name, or -1."""
+    for index in range(dormitories.size()):
+        if dormitories.get(index).name == name:
+            return index
+    return -1
+
+
+def create_dormitory(dormitories: DynamicArray, name: str) -> Dormitory:
+    """Create and append a new Dormitory if name is valid and unique."""
+    if not name or not name.strip():
+        raise ValueError("Dormitory name cannot be empty")
+    if find_dormitory_index(dormitories, name) != -1:
+        raise ValueError(f"Dormitory already exists: {name}")
+    dorm = Dormitory(name)
+    dormitories.append(dorm)
+    return dorm
+
+
+def update_dormitory(
+    dormitories: DynamicArray,
+    old_name: str,
+    new_name: str,
+) -> Dormitory:
+    """Rename a Dormitory and update its rooms' dormitory attribute."""
+    if not new_name or not new_name.strip():
+        raise ValueError("New dormitory name cannot be empty")
+    index = find_dormitory_index(dormitories, old_name)
+    if index == -1:
+        raise ValueError(f"Dormitory not found: {old_name}")
+    if old_name != new_name and find_dormitory_index(dormitories, new_name) != -1:
+        raise ValueError(f"Dormitory already exists: {new_name}")
+
+    dorm = dormitories.get(index)
+    dorm.name = new_name
+    for room_idx in range(dorm.rooms.size()):
+        dorm.rooms.get(room_idx).dormitory = new_name
+    return dorm
+
+
+def delete_dormitory(dormitories: DynamicArray, name: str) -> Dormitory:
+    """Delete and return a Dormitory if none of its rooms are occupied."""
+    index = find_dormitory_index(dormitories, name)
+    if index == -1:
+        raise ValueError(f"Dormitory not found: {name}")
+    dorm = dormitories.get(index)
+    for room_idx in range(dorm.rooms.size()):
+        if dorm.rooms.get(room_idx).occupied > 0:
+            raise ValueError(f"Cannot delete dormitory with occupied rooms: {name}")
+    return dormitories.remove(index)
+
+
+def add_room_to_dormitory(
+    dormitories: DynamicArray,
+    name: str,
+    room: Room,
+) -> None:
+    """Add a Room to the named Dormitory, syncing room.dormitory."""
+    index = find_dormitory_index(dormitories, name)
+    if index == -1:
+        raise ValueError(f"Dormitory not found: {name}")
+    dorm = dormitories.get(index)
+    if find_room_index(dorm.rooms, room.room_id) != -1:
+        raise ValueError(f"Room {room.room_id} already in dormitory {name}")
+    room.dormitory = dorm.name
+    dorm.rooms.append(room)
+
+
+def remove_room_from_dormitory(
+    dormitories: DynamicArray,
+    name: str,
+    room_id: str,
+) -> Room:
+    """Remove and return an unoccupied Room from the named Dormitory."""
+    index = find_dormitory_index(dormitories, name)
+    if index == -1:
+        raise ValueError(f"Dormitory not found: {name}")
+    dorm = dormitories.get(index)
+    return delete_room(dorm.rooms, room_id)

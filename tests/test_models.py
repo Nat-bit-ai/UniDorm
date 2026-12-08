@@ -5,9 +5,14 @@ from records.models import (
     Dormitory,
     Room,
     Student,
+    add_room_to_dormitory,
+    create_dormitory,
+    delete_dormitory,
     delete_room,
     delete_student,
     has_higher_priority,
+    remove_room_from_dormitory,
+    update_dormitory,
     update_room,
     update_student,
 )
@@ -95,6 +100,35 @@ class TestRecordsModels(unittest.TestCase):
         self.assertEqual(rooms.size(), 1)
         with self.assertRaises(ValueError):
             delete_room(rooms, "R102")
+
+    def test_dormitory_crud(self) -> None:
+        dormitories = DynamicArray()
+        dorm = create_dormitory(dormitories, "Dorm 402")
+        self.assertEqual(dorm.name, "Dorm 402")
+        self.assertEqual(dormitories.size(), 1)
+
+        with self.assertRaises(ValueError):
+            create_dormitory(dormitories, "Dorm 402")
+
+        room = Room("R101", "Other", 4, occupied=0)
+        add_room_to_dormitory(dormitories, "Dorm 402", room)
+        self.assertEqual(room.dormitory, "Dorm 402")
+        self.assertEqual(dorm.rooms.size(), 1)
+
+        update_dormitory(dormitories, "Dorm 402", "Dorm 403")
+        self.assertEqual(dorm.name, "Dorm 403")
+        self.assertEqual(room.dormitory, "Dorm 403")
+
+        room.occupied = 1
+        with self.assertRaises(ValueError):
+            delete_dormitory(dormitories, "Dorm 403")
+        room.occupied = 0
+
+        removed_room = remove_room_from_dormitory(dormitories, "Dorm 403", "R101")
+        self.assertEqual(removed_room.room_id, "R101")
+        deleted_dorm = delete_dormitory(dormitories, "Dorm 403")
+        self.assertEqual(deleted_dorm.name, "Dorm 403")
+        self.assertTrue(dormitories.is_empty())
 
 
 if __name__ == "__main__":
