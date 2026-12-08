@@ -119,6 +119,16 @@ class TestLinkedList(unittest.TestCase):
         self.assertIs(removed, stored)
         self.assertTrue(items.is_empty())
 
+    def test_to_dynamic_array(self) -> None:
+        items = LinkedList()
+        self.assertTrue(items.to_dynamic_array().is_empty())
+
+        items.add("a")
+        items.add("b")
+        items.add("c")
+        arr = items.to_dynamic_array()
+        self.assertEqual([arr.get(i) for i in range(arr.size())], ["a", "b", "c"])
+
 
 if __name__ == "__main__":
     unittest.main()

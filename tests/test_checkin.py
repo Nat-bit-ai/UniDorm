@@ -192,6 +192,37 @@ class TestCheckInManager(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.manager.checkout_student("S3")
 
+    def test_list_and_update_issued_items_and_checkout_guard(self):
+        self.manager.request_checkin("S1")
+        self.manager.request_checkin("S3")
+        self.manager.process_next()
+        self.manager.process_next()
+
+        self.manager.issue_item("S1", "Key", 1)
+        self.manager.issue_item("S1", "Key", 2)  # increments to 3
+        self.manager.issue_item("S3", "Pillow", 1)
+
+        s1_items = self.manager.list_issued_items("S1")
+        self.assertEqual(s1_items.size(), 1)
+        self.assertEqual(s1_items.get(0).quantity, 3)
+
+        all_items = self.manager.list_issued_items()
+        self.assertEqual(all_items.size(), 2)
+
+        updated = self.manager.update_issued_item_quantity("S1", "Key", 5)
+        self.assertEqual(updated.quantity, 5)
+        with self.assertRaises(ValueError):
+            self.manager.update_issued_item_quantity("S1", "Key", 0)
+        with self.assertRaises(ValueError):
+            self.manager.update_issued_item_quantity("S1", "Missing", 1)
+
+        with self.assertRaises(ValueError):
+            self.manager.checkout_student("S1")
+
+        self.manager.return_item("S1", "Key")
+        self.manager.checkout_student("S1")
+        self.assertIsNone(self.manager.get_student_status("S1"))
+
 
 if __name__ == "__main__":
     unittest.main()

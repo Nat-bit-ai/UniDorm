@@ -2,6 +2,8 @@
 
 from typing import Any, Optional
 
+from structures.dynamic_array import DynamicArray
+
 
 class _Node:
     """Internal node storing an item and a reference to the next node."""
@@ -87,3 +89,12 @@ class LinkedList:
     def is_empty(self) -> bool:
         """Return True if the linked list contains no nodes."""
         return self._size == 0
+
+    def to_dynamic_array(self) -> DynamicArray:
+        """Return all items in list order inside a DynamicArray."""
+        items = DynamicArray()
+        current = self._head
+        while current is not None:
+            items.append(current.item)
+            current = current.next_node
+        return items

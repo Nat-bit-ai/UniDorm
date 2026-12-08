@@ -72,10 +72,15 @@ class CheckInManager:
         return self._result.assignments.get(student_id)
 
     def issue_item(self, student_id: str, item_name: str, quantity: int) -> None:
-        """Record an item issued to a checked-in student."""
+        """Record an item issued to a checked-in student (increments if already issued)."""
         if not self._is_checked_in(student_id):
             raise ValueError(f"{student_id} is not checked in")
-        self._issued.add(IssuedItem(student_id, item_name, quantity))
+        new_item = IssuedItem(student_id, item_name, quantity)
+        existing = self._issued.find(new_item)
+        if existing is not None:
+            existing.quantity += quantity
+        else:
+            self._issued.add(new_item)
 
     def return_item(self, student_id: str, item_name: str) -> Any:
         """Record the return of an issued item for a student."""
@@ -83,6 +88,34 @@ class CheckInManager:
         if self._issued.find(probe) is None:
             raise ValueError("no such issued item (or already returned)")
         self._issued.remove(probe)
+
+    def list_issued_items(self, student_id: Optional[str] = None) -> DynamicArray:
+        """Return a DynamicArray of issued items, optionally filtered by student_id."""
+        all_items = self._issued.to_dynamic_array()
+        if student_id is None:
+            return all_items
+        filtered = DynamicArray()
+        for index in range(all_items.size()):
+            item = all_items.get(index)
+            if item.student_id == student_id:
+                filtered.append(item)
+        return filtered
+
+    def update_issued_item_quantity(
+        self,
+        student_id: str,
+        item_name: str,
+        quantity: int,
+    ) -> IssuedItem:
+        """Update the quantity of an existing issued item and return it."""
+        if not isinstance(quantity, int) or quantity <= 0:
+            raise ValueError("quantity must be a positive whole number")
+        probe = IssuedItem(student_id, item_name, 1)
+        existing = self._issued.find(probe)
+        if existing is None:
+            raise ValueError("no such issued item")
+        existing.quantity = quantity
+        return existing
 
     def occupancy(self, room_id: str) -> Any:
         """Return the occupancy information for the given room ID."""
@@ -128,9 +161,11 @@ class CheckInManager:
         self._status.remove(student_id)
 
     def checkout_student(self, student_id: str) -> None:
-        """Check out a currently checked-in student."""
+        """Check out a currently checked-in student with no unreturned items."""
         if not self._is_checked_in(student_id):
             raise ValueError(f"{student_id} is not checked in")
+        if not self.list_issued_items(student_id).is_empty():
+            raise ValueError(f"{student_id} still has unreturned items")
         self._status.remove(student_id)
         for index in range(self._checked_in.size()):
             if self._checked_in.get(index) == student_id:
