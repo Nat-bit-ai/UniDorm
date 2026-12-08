@@ -1,7 +1,17 @@
 # Unit tests for core records models and priority comparison.
 
 import unittest
-from records.models import Dormitory, Room, Student, has_higher_priority
+from records.models import (
+    Dormitory,
+    Room,
+    Student,
+    delete_room,
+    delete_student,
+    has_higher_priority,
+    update_room,
+    update_student,
+)
+from structures.dynamic_array import DynamicArray
 
 
 class TestRecordsModels(unittest.TestCase):
@@ -45,6 +55,46 @@ class TestRecordsModels(unittest.TestCase):
         tie_later_id = Student("S009", "Ninth", "Gondar", 4)
         self.assertTrue(has_higher_priority(tie_earlier_id, tie_later_id))
         self.assertFalse(has_higher_priority(tie_later_id, tie_earlier_id))
+
+    def test_update_and_delete_student(self) -> None:
+        students = DynamicArray()
+        students.append(Student("S001", "Abebe", "Adama", 60))
+
+        updated = update_student(students, "S001", name="Abebe B.", priority=85)
+        self.assertEqual(updated.name, "Abebe B.")
+        self.assertEqual(updated.location, "Adama")
+        self.assertEqual(updated.priority, 85)
+
+        with self.assertRaises(ValueError):
+            update_student(students, "S001", priority=150)
+        with self.assertRaises(ValueError):
+            update_student(students, "MISSING", name="X")
+
+        removed = delete_student(students, "S001")
+        self.assertEqual(removed.student_id, "S001")
+        self.assertTrue(students.is_empty())
+        with self.assertRaises(ValueError):
+            delete_student(students, "S001")
+
+    def test_update_and_delete_room(self) -> None:
+        rooms = DynamicArray()
+        rooms.append(Room("R101", "Block A", 4, occupied=2))
+        rooms.append(Room("R102", "Block A", 3, occupied=0))
+
+        updated = update_room(rooms, "R101", dormitory="Block B", capacity=5)
+        self.assertEqual(updated.dormitory, "Block B")
+        self.assertEqual(updated.capacity, 5)
+
+        with self.assertRaises(ValueError):
+            update_room(rooms, "R101", capacity=1)
+        with self.assertRaises(ValueError):
+            delete_room(rooms, "R101")
+
+        removed = delete_room(rooms, "R102")
+        self.assertEqual(removed.room_id, "R102")
+        self.assertEqual(rooms.size(), 1)
+        with self.assertRaises(ValueError):
+            delete_room(rooms, "R102")
 
 
 if __name__ == "__main__":
