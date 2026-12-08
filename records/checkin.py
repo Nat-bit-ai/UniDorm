@@ -44,6 +44,7 @@ class CheckInManager:
         # Only placed students can queue, so this capacity is never exceeded.
         self._queue = CircularQueue(max(1, result.assignments.size()))
         self._status = HashTable()  # student_id -> QUEUED or CHECKED_IN
+        self._checked_in = DynamicArray()
         self._issued = LinkedList()
 
     def request_checkin(self, student_id: str) -> None:
@@ -61,6 +62,7 @@ class CheckInManager:
             return None
         student_id = self._queue.dequeue()
         self._status.put(student_id, CHECKED_IN)
+        self._checked_in.append(student_id)
         return student_id
 
     def verify_placement(self, student_id: str) -> Optional[str]:
@@ -89,6 +91,51 @@ class CheckInManager:
             if room.room_id == room_id:
                 return room.occupied
         raise ValueError(f"unknown room {room_id}")
+
+    def get_student_status(self, student_id: str) -> Optional[str]:
+        """Return QUEUED, CHECKED_IN, or None for the given student_id."""
+        if not self._status.contains(student_id):
+            return None
+        return self._status.get(student_id)
+
+    def get_queued_students(self) -> DynamicArray:
+        """Return a DynamicArray of student IDs currently in the check-in queue."""
+        queued = DynamicArray()
+        count = self._queue.size()
+        for _ in range(count):
+            student_id = self._queue.dequeue()
+            queued.append(student_id)
+            self._queue.enqueue(student_id)
+        return queued
+
+    def get_checked_in_students(self) -> DynamicArray:
+        """Return a DynamicArray of currently checked-in student IDs."""
+        checked = DynamicArray()
+        for index in range(self._checked_in.size()):
+            checked.append(self._checked_in.get(index))
+        return checked
+
+    def cancel_checkin(self, student_id: str) -> None:
+        """Cancel a pending queued check-in request for student_id."""
+        if self.get_student_status(student_id) != QUEUED:
+            raise ValueError(f"{student_id} is not queued for check-in")
+
+        count = self._queue.size()
+        for _ in range(count):
+            current_id = self._queue.dequeue()
+            if current_id != student_id:
+                self._queue.enqueue(current_id)
+        self._status.remove(student_id)
+
+    def checkout_student(self, student_id: str) -> None:
+        """Check out a currently checked-in student."""
+        if not self._is_checked_in(student_id):
+            raise ValueError(f"{student_id} is not checked in")
+        self._status.remove(student_id)
+        for index in range(self._checked_in.size()):
+            if self._checked_in.get(index) == student_id:
+                self._checked_in.remove(index)
+                break
 
     def _is_checked_in(self, student_id: str) -> bool:
         """Return True if the student has completed check-in."""

@@ -164,6 +164,34 @@ class TestCheckInManager(unittest.TestCase):
         with self.assertRaises(ValueError):
             CheckInManager(None, self.rooms)
 
+    def test_queue_status_cancel_and_checkout(self):
+        self.manager.request_checkin("S1")
+        self.manager.request_checkin("S3")
+        self.assertEqual(self.manager.get_student_status("S1"), "queued")
+        self.assertIsNone(self.manager.get_student_status("S2"))
+
+        queued = self.manager.get_queued_students()
+        self.assertEqual([queued.get(i) for i in range(queued.size())], ["S1", "S3"])
+
+        self.manager.cancel_checkin("S1")
+        self.assertIsNone(self.manager.get_student_status("S1"))
+        with self.assertRaises(ValueError):
+            self.manager.cancel_checkin("S1")
+
+        self.assertEqual(self.manager.process_next(), "S3")
+        self.assertEqual(self.manager.get_student_status("S3"), "checked_in")
+        checked = self.manager.get_checked_in_students()
+        self.assertEqual([checked.get(i) for i in range(checked.size())], ["S3"])
+
+        with self.assertRaises(ValueError):
+            self.manager.cancel_checkin("S3")
+
+        self.manager.checkout_student("S3")
+        self.assertIsNone(self.manager.get_student_status("S3"))
+        self.assertTrue(self.manager.get_checked_in_students().is_empty())
+        with self.assertRaises(ValueError):
+            self.manager.checkout_student("S3")
+
 
 if __name__ == "__main__":
     unittest.main()
