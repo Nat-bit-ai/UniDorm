@@ -99,6 +99,34 @@ class TestLoader(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_rooms(path)
 
+    def test_save_and_reload_students_and_rooms(self):
+        from records.loader import save_rooms, save_students
+        from records.models import Room, Student
+        from structures.dynamic_array import DynamicArray
+
+        students = DynamicArray()
+        students.append(Student("UGR/1111/17", "Samuel", "Gondar", 90))
+        students.append(Student("UGR/2222/17", "Daniel", "Hawassa", 70))
+
+        rooms = DynamicArray()
+        rooms.append(Room("R001", "Dorm 402", 6))
+        rooms.append(Room("R002", "Dorm 402", 7))
+
+        students_path = os.path.join(self.temp_dir.name, "saved_students.csv")
+        rooms_path = os.path.join(self.temp_dir.name, "saved_rooms.csv")
+        save_students(students_path, students)
+        save_rooms(rooms_path, rooms)
+
+        reloaded_students = load_students(students_path)
+        reloaded_rooms = load_rooms(rooms_path)
+
+        self.assertEqual(reloaded_students.size(), 2)
+        self.assertEqual(reloaded_students.get(0).student_id, "UGR/1111/17")
+        self.assertEqual(reloaded_students.get(1).priority, 70)
+        self.assertEqual(reloaded_rooms.size(), 2)
+        self.assertEqual(reloaded_rooms.get(0).room_id, "R001")
+        self.assertEqual(reloaded_rooms.get(1).capacity, 7)
+
 
 if __name__ == "__main__":
     unittest.main()

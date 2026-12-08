@@ -69,3 +69,24 @@ def load_rooms(path: str) -> DynamicArray:
             rooms.append(room)
 
     return rooms
+
+
+def save_students(path: str, students: DynamicArray) -> None:
+    """Save student records from a DynamicArray to a CSV file."""
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("student_id,name,location,priority\n")
+        for index in range(students.size()):
+            student = students.get(index)
+            file.write(
+                f"{student.student_id},{student.name},"
+                f"{student.location},{student.priority}\n"
+            )
+
+
+def save_rooms(path: str, rooms: DynamicArray) -> None:
+    """Save room records from a DynamicArray to a CSV file."""
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("room_id,dormitory,capacity\n")
+        for index in range(rooms.size()):
+            room = rooms.get(index)
+            file.write(f"{room.room_id},{room.dormitory},{room.capacity}\n")
