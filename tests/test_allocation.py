@@ -2,7 +2,14 @@
 
 import unittest
 
-from algorithms.allocation import AllocationResult, allocate
+from algorithms.allocation import (
+    AllocationResult,
+    allocate,
+    cancel_allocation,
+    get_room_roster,
+    get_waitlist_position,
+    transfer_student,
+)
 from records.loader import load_rooms, load_students
 from records.models import Room, Student
 from structures.dynamic_array import DynamicArray
@@ -204,6 +211,46 @@ class TestAllocation(unittest.TestCase):
         for idx in range(rooms.size()):
             room = rooms.get(idx)
             self.assertEqual(room.occupied, room.capacity)
+
+    def test_roster_waitlist_transfer_and_cancel_promotion(self) -> None:
+        students = self._make_students(
+            (
+                ("ST01", "A", "Loc", 90),
+                ("ST02", "B", "Loc", 70),
+                ("ST03", "C", "Loc", 50),
+                ("ST04", "D", "Loc", 30),
+            )
+        )
+        rooms = self._make_rooms(
+            (
+                ("R101", "Dorm A", 1, 0),
+                ("R102", "Dorm A", 2, 0),
+            )
+        )
+        result = allocate(students, rooms)
+
+        self.assertEqual(get_room_roster(result, students, "R101").size(), 1)
+        self.assertEqual(get_waitlist_position(result, "ST04"), 1)
+        self.assertEqual(get_waitlist_position(result, "ST01"), -1)
+
+        # Free a bed in R102 by cancelling ST02 -> ST04 gets promoted into R102.
+        promoted = cancel_allocation(result, rooms, "ST02")
+        self.assertIsNotNone(promoted)
+        self.assertEqual(promoted.student_id, "ST04")
+        self.assertEqual(result.assignments.get("ST04"), "R102")
+        self.assertTrue(result.waiting_list.is_empty())
+
+        # Free a bed in R102 without waitlist, then transfer ST01 into R102.
+        self.assertIsNone(cancel_allocation(result, rooms, "ST03"))
+        self.assertEqual(rooms.get(1).occupied, 1)
+
+        transfer_student(result, rooms, "ST01", "R102")
+        self.assertEqual(result.assignments.get("ST01"), "R102")
+        self.assertEqual(rooms.get(0).occupied, 0)
+        self.assertEqual(rooms.get(1).occupied, 2)
+
+        with self.assertRaises(ValueError):
+            transfer_student(result, rooms, "ST01", "R102")
 
 
 if __name__ == "__main__":

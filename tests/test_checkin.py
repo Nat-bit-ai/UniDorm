@@ -164,6 +164,65 @@ class TestCheckInManager(unittest.TestCase):
         with self.assertRaises(ValueError):
             CheckInManager(None, self.rooms)
 
+    def test_queue_status_cancel_and_checkout(self):
+        self.manager.request_checkin("S1")
+        self.manager.request_checkin("S3")
+        self.assertEqual(self.manager.get_student_status("S1"), "queued")
+        self.assertIsNone(self.manager.get_student_status("S2"))
+
+        queued = self.manager.get_queued_students()
+        self.assertEqual([queued.get(i) for i in range(queued.size())], ["S1", "S3"])
+
+        self.manager.cancel_checkin("S1")
+        self.assertIsNone(self.manager.get_student_status("S1"))
+        with self.assertRaises(ValueError):
+            self.manager.cancel_checkin("S1")
+
+        self.assertEqual(self.manager.process_next(), "S3")
+        self.assertEqual(self.manager.get_student_status("S3"), "checked_in")
+        checked = self.manager.get_checked_in_students()
+        self.assertEqual([checked.get(i) for i in range(checked.size())], ["S3"])
+
+        with self.assertRaises(ValueError):
+            self.manager.cancel_checkin("S3")
+
+        self.manager.checkout_student("S3")
+        self.assertIsNone(self.manager.get_student_status("S3"))
+        self.assertTrue(self.manager.get_checked_in_students().is_empty())
+        with self.assertRaises(ValueError):
+            self.manager.checkout_student("S3")
+
+    def test_list_and_update_issued_items_and_checkout_guard(self):
+        self.manager.request_checkin("S1")
+        self.manager.request_checkin("S3")
+        self.manager.process_next()
+        self.manager.process_next()
+
+        self.manager.issue_item("S1", "Key", 1)
+        self.manager.issue_item("S1", "Key", 2)  # increments to 3
+        self.manager.issue_item("S3", "Pillow", 1)
+
+        s1_items = self.manager.list_issued_items("S1")
+        self.assertEqual(s1_items.size(), 1)
+        self.assertEqual(s1_items.get(0).quantity, 3)
+
+        all_items = self.manager.list_issued_items()
+        self.assertEqual(all_items.size(), 2)
+
+        updated = self.manager.update_issued_item_quantity("S1", "Key", 5)
+        self.assertEqual(updated.quantity, 5)
+        with self.assertRaises(ValueError):
+            self.manager.update_issued_item_quantity("S1", "Key", 0)
+        with self.assertRaises(ValueError):
+            self.manager.update_issued_item_quantity("S1", "Missing", 1)
+
+        with self.assertRaises(ValueError):
+            self.manager.checkout_student("S1")
+
+        self.manager.return_item("S1", "Key")
+        self.manager.checkout_student("S1")
+        self.assertIsNone(self.manager.get_student_status("S1"))
+
 
 if __name__ == "__main__":
     unittest.main()
