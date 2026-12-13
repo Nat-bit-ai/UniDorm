@@ -8,6 +8,8 @@ from records.loader import load_rooms, load_students
 from structures.hash_table import HashTable
 
 
+import utils.transport
+import utils.session
 def main() -> None:
     """Run an end-to-end demonstration of UniDorm data structures and allocation."""
     students = load_students("data/sample_students.csv")
