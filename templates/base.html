@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}UniDorm{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">U</div>
+            <div>
+                <h2>UniDorm</h2>
+                <span>Management System</span>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('students') }}"
+               class="nav-link {% if request.endpoint == 'students' %}active{% endif %}">
+                <span class="nav-icon">♙</span>
+                <span>Students</span>
+            </a>
+
+            <a href="{{ url_for('rooms') }}"
+               class="nav-link {% if request.endpoint == 'rooms' %}active{% endif %}">
+                <span class="nav-icon">▦</span>
+                <span>Rooms</span>
+            </a>
+
+            <a href="{{ url_for('allocation') }}"
+               class="nav-link {% if request.endpoint == 'allocation' %}active{% endif %}">
+                <span class="nav-icon">⇄</span>
+                <span>Allocation</span>
+            </a>
+
+            <a href="{{ url_for('checkin') }}"
+               class="nav-link {% if request.endpoint == 'checkin' %}active{% endif %}">
+                <span class="nav-icon">✓</span>
+                <span>Check-in</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            System Online
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-subtitle">UNIVERSITY DORMITORY PORTAL</p>
+                <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>System Admin</span>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="page-footer">
+            UniDorm © 2026 | University Dormitory Management System
+        </footer>
+
+    </div>
+
+</div>
+
+</body>
+</html>

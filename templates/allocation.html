@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Allocation | UniDorm{% endblock %}
+{% block page_heading %}Dormitory Allocation{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Allocation Results</h2>
+        <p>Review student placement results and waiting-list records.</p>
+    </div>
+</div>
+
+<div class="summary-grid">
+    <div class="summary-card">
+        <span class="summary-label">Allocated Students</span>
+        <strong>{{ total_allocated }}</strong>
+        <small>Students assigned to rooms</small>
+    </div>
+
+    <div class="summary-card">
+        <span class="summary-label">Waiting List</span>
+        <strong>{{ waiting_students|length }}</strong>
+        <small>Students awaiting placement</small>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="table-heading">
+        <h3>Waiting List</h3>
+        <p>Students who could not be assigned a room.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Student ID</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student_id in waiting_students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="student-id">{{ student_id }}</td>
+                    <td>
+                        <span class="waiting-badge">Awaiting Placement</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No students are currently on the waiting list.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
