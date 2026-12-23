@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
-.vscode/
 .idea/
+config.bat
+node_modules
