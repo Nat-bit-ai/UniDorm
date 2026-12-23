@@ -32,6 +32,8 @@ from structures.dynamic_array import DynamicArray
 from structures.hash_table import HashTable
 
 
+import utils.transport
+import utils.session
 def _prompt(message: str) -> str:
     """Read a stripped line of input from the user."""
     return input(message).strip()
