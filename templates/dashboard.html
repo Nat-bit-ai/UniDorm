@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | UniDorm{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div>
+        <h2>Welcome to UniDorm</h2>
+        <p>
+            Manage student records, dormitory rooms, allocations,
+            and student check-ins from one place.
+        </p>
+    </div>
+</section>
+
+<section class="dashboard">
+
+    <div class="card">
+        <div class="card-icon">♙</div>
+        <h3>Student Management</h3>
+        <p>View and manage registered student information.</p>
+        <a class="action-link" href="{{ url_for('students') }}">
+            Explore Students →
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">▦</div>
+        <h3>Room Management</h3>
+        <p>View dormitories, room capacities, and available beds.</p>
+        <a class="action-link" href="{{ url_for('rooms') }}">
+            Explore Rooms →
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">⇄</div>
+        <h3>Dormitory Allocation</h3>
+        <p>View allocation results and students on the waiting list.</p>
+        <a class="action-link" href="{{ url_for('allocation') }}">
+            View Allocation →
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">✓</div>
+        <h3>Student Check-in</h3>
+        <p>Manage check-in requests, issued items, and check-outs.</p>
+        <a class="action-link" href="{{ url_for('checkin') }}">
+            Manage Check-in →
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

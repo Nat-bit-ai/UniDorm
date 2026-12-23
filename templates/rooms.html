@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms | UniDorm{% endblock %}
+{% block page_heading %}Room Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Dormitory Rooms</h2>
+        <p>Monitor room capacity, occupied beds, and available spaces.</p>
+    </div>
+    <div class="record-count">
+        <span>{{ rooms|length }}</span>
+        <small>Total Rooms</small>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="table-heading">
+        <div>
+            <h3>Room Overview</h3>
+            <p>Current room occupancy information</p>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Room ID</th>
+                    <th>Dormitory</th>
+                    <th>Capacity</th>
+                    <th>Occupied</th>
+                    <th>Available</th>
+                    <th>Occupancy</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="student-id">{{ room.room_id }}</td>
+                    <td class="student-name">{{ room.dormitory }}</td>
+                    <td>{{ room.capacity }}</td>
+                    <td>{{ room.occupied }}</td>
+                    <td>
+                        <span class="availability-badge">
+                            {{ room.available }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="occupancy-cell">
+                             <progress class="occupancy-progress"
+                                       value="{{ room.occupied }}"
+                                       max="{{ room.capacity if room.capacity > 0 else 1 }}">
+                            </progress>
+
+                            <small>
+                                {{ "%.0f"|format((room.occupied / room.capacity * 100) if room.capacity else 0) }}%
+                            </small>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        No room records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

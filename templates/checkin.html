@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Check-in | UniDorm{% endblock %}
+{% block page_heading %}Student Check-in{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Check-in Management</h2>
+        <p>Manage student arrivals, placement verification, and issued items.</p>
+    </div>
+</div>
+
+<div class="checkin-grid">
+
+    <!-- Request Check-in -->
+    <div class="content-card checkin-panel">
+        <div class="table-heading">
+            <h3>Request Check-in</h3>
+            <p>Submit a check-in request for an allocated student.</p>
+        </div>
+
+        <form method="POST" class="action-form">
+            <label>Student ID</label>
+            <input type="text" name="student_id"
+                   placeholder="Enter student ID" required>
+            <button type="submit" name="action" value="request"
+                    class="primary-button">
+                Request Check-in
+            </button>
+        </form>
+    </div>
+
+    <!-- Process Queue -->
+    <div class="content-card checkin-panel">
+        <div class="table-heading">
+            <h3>Process Queue</h3>
+            <p>Process the next student waiting for check-in.</p>
+        </div>
+
+        <form method="POST" class="action-form">
+            <button type="submit" name="action" value="process"
+                    class="primary-button">
+                Process Next Student
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Waiting Queue -->
+<div class="content-card checkin-section">
+    <div class="table-heading">
+        <h3>Waiting Queue</h3>
+        <p>Students waiting to be checked in.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Student ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student_id in queued_students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="student-id">{{ student_id }}</td>
+                    <td>
+                        <form method="POST" class="inline-form">
+                            <input type="hidden" name="student_id"
+                                   value="{{ student_id }}">
+                            <button type="submit" name="action" value="cancel"
+                                    class="danger-button">
+                                Cancel
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No students are waiting.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Checked-in Students -->
+<div class="content-card checkin-section">
+    <div class="table-heading">
+        <h3>Checked-in Students</h3>
+        <p>Students who have completed the check-in process.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Assigned Room</th>
+                    <th>Issued Items</th>
+                    <th>Checkout</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in checked_in_students %}
+                <tr>
+                    <td class="student-id">{{ student.student_id }}</td>
+                    <td>{{ student.room_id }}</td>
+                    <td>
+                        <a class="action-link"
+                           href="#items-{{ loop.index }}">
+                            Manage Items
+                        </a>
+                    </td>
+                    <td>
+                        <form method="POST" class="inline-form">
+                            <input type="hidden" name="student_id"
+                                   value="{{ student.student_id }}">
+                            <button type="submit" name="action" value="checkout"
+                                    class="danger-button">
+                                Check Out
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No students have checked in yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Issue Items -->
+<div class="content-card checkin-section">
+    <div class="table-heading">
+        <h3>Issue Student Items</h3>
+        <p>Record items issued to checked-in students.</p>
+    </div>
+
+    <form method="POST" class="item-form">
+        <div class="form-field">
+            <label>Student ID</label>
+            <input type="text" name="student_id"
+                   placeholder="Student ID" required>
+        </div>
+
+        <div class="form-field">
+            <label>Item Name</label>
+            <input type="text" name="item_name"
+                   placeholder="e.g. Pillow" required>
+        </div>
+
+        <div class="form-field">
+            <label>Quantity</label>
+            <input type="number" name="quantity"
+                   min="1" value="1" required>
+        </div>
+
+        <button type="submit" name="action" value="issue"
+                class="primary-button">
+            Issue Item
+        </button>
+    </form>
+</div>
+
+<!-- Issued Items -->
+<div class="content-card checkin-section">
+    <div class="table-heading">
+        <h3>Issued Items Register</h3>
+        <p>View and manage recorded student items.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in issued_items %}
+                <tr>
+                    <td class="student-id">{{ item.student_id }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <form method="POST" class="inline-form">
+                                <input type="hidden" name="student_id"
+                                       value="{{ item.student_id }}">
+                                <input type="hidden" name="item_name"
+                                       value="{{ item.item_name }}">
+                                <input type="hidden" name="quantity"
+                                       value="{{ item.quantity - 1 }}">
+                                <button type="submit" name="action"
+                                        value="update"
+                                        class="secondary-button">
+                                    Reduce
+                                </button>
+                            </form>
+
+                            <form method="POST" class="inline-form">
+                                <input type="hidden" name="student_id"
+                                       value="{{ item.student_id }}">
+                                <input type="hidden" name="item_name"
+                                       value="{{ item.item_name }}">
+                                <button type="submit" name="action"
+                                        value="return"
+                                        class="danger-button">
+                                    Return
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No issued items have been recorded.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
